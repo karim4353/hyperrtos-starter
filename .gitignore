@@ -1,0 +1,7 @@
+/build/
+/out/
+/*.zip
+monitor/build/
+/mcore/build/
+/qemu/*.img
+*.log

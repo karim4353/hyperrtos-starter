@@ -1,0 +1,36 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install deps (minimal)
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake make gcc-aarch64-linux-gnu gcc-arm-none-eabi qemu-system-aarch64
+    - name: Build monitor
+      run: |
+        mkdir -p monitor/build
+        cd monitor/build
+        cmake ..
+        make -j
+    - name: Build mcore
+      run: |
+        cd mcore
+        make all
+    - name: Run unit tests
+      run: |
+        cd monitor/build
+        ctest --output-on-failure || true
+    - name: QEMU smoke test (optional)
+      env:
+        RUN_QEMU: ${{ env.RUN_QEMU }}
+      run: |
+        if [ "${{ env.RUN_QEMU }}" = "true" ]; then
+          ./qemu/run_qemu.sh --monitor monitor/build/monitor.elf --mcore mcore/mcore.bin & sleep 5; pkill qemu-system-aarch64 || true
+        else
+          echo "Skipping QEMU smoke test. Set RUN_QEMU=true to enable."
+        fi

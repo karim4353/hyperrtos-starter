@@ -1,0 +1,6 @@
+Expected boot sequence (example):
+1. QEMU starts and loads monitor (A-core).
+2. Monitor initializes mailbox and shared memory.
+3. Monitor writes BOOT and notifies M-core.
+4. M-core starts, runs its tiny scheduler and sends heartbeats.
+5. Monitor receives heartbeats and logs timestamps.
